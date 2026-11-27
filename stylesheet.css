@@ -1,0 +1,312 @@
+/* Vaultbar: layout loosely modeled on the Bitwarden browser extension popup. */
+
+.vaultbar-menu {
+  padding: 0;
+}
+
+.vaultbar-root {
+  width: 380px;
+  height: 560px;
+}
+
+.vaultbar-main {
+  spacing: 0;
+}
+
+/* Header */
+.vaultbar-header {
+  padding: 8px 8px 8px 14px;
+  spacing: 2px;
+}
+
+.vaultbar-title {
+  font-size: 15pt;
+  font-weight: 800;
+}
+
+/* Search */
+.vaultbar-search {
+  margin: 0 10px 8px 10px;
+  padding: 8px 14px;
+  border-radius: 999px;
+}
+
+.vaultbar-search-icon {
+  icon-size: 16px;
+  padding-right: 6px;
+}
+
+/* List */
+.vaultbar-list {
+  padding: 0 6px 8px 6px;
+}
+
+.vaultbar-section-header {
+  padding: 12px 8px 4px 8px;
+}
+
+.vaultbar-section-title {
+  font-weight: bold;
+  font-size: 10pt;
+}
+
+.vaultbar-section-count {
+  font-size: 9pt;
+  color: #9a9996;
+}
+
+.vaultbar-row {
+  border-radius: 10px;
+  padding: 0 4px 0 0;
+  spacing: 0;
+}
+
+.vaultbar-row:hover {
+  background-color: rgba(127, 127, 127, 0.14);
+}
+
+.vaultbar-row-main {
+  padding: 6px 6px;
+  border-radius: 10px;
+}
+
+.vaultbar-row-main:focus {
+  box-shadow: inset 0 0 0 2px -st-accent-color;
+}
+
+.vaultbar-item-icon {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  background-color: rgba(127, 127, 127, 0.16);
+  margin-right: 10px;
+}
+
+.vaultbar-row-text {
+  spacing: 1px;
+}
+
+.vaultbar-row-title {
+  font-weight: bold;
+}
+
+.vaultbar-row-subtitle {
+  font-size: 9pt;
+  color: #9a9996;
+}
+
+.vaultbar-empty {
+  padding: 40px 0;
+  color: #9a9996;
+}
+
+.vaultbar-footnote {
+  font-size: 8pt;
+  color: #9a9996;
+  padding: 8px 12px;
+}
+
+/* Buttons */
+.vaultbar-icon-button {
+  padding: 7px;
+  border-radius: 999px;
+}
+
+.vaultbar-icon-button:hover {
+  background-color: rgba(127, 127, 127, 0.22);
+}
+
+.vaultbar-icon-button:focus {
+  box-shadow: inset 0 0 0 2px -st-accent-color;
+}
+
+.vaultbar-icon-button:active {
+  background-color: rgba(127, 127, 127, 0.32);
+}
+
+.vaultbar-primary-button {
+  background-color: -st-accent-color;
+  color: -st-accent-fg-color;
+  border-radius: 999px;
+  padding: 9px 22px;
+  font-weight: bold;
+}
+
+.vaultbar-primary-button:hover {
+  box-shadow: inset 0 0 0 100px rgba(255, 255, 255, 0.12);
+}
+
+.vaultbar-primary-button:focus {
+  box-shadow: 0 0 0 2px rgba(127, 127, 127, 0.6);
+}
+
+/* Bottom navigation */
+.vaultbar-nav {
+  border-top: 1px solid rgba(127, 127, 127, 0.25);
+  padding: 6px 6px 2px 6px;
+  spacing: 4px;
+}
+
+.vaultbar-nav-button {
+  padding: 5px 4px;
+  border-radius: 10px;
+  color: #9a9996;
+}
+
+.vaultbar-nav-button:hover {
+  background-color: rgba(127, 127, 127, 0.14);
+}
+
+.vaultbar-nav-button:focus {
+  box-shadow: inset 0 0 0 2px -st-accent-color;
+}
+
+.vaultbar-nav-button:checked {
+  color: -st-accent-color;
+  background-color: rgba(127, 127, 127, 0.12);
+}
+
+.vaultbar-nav-label {
+  font-size: 9pt;
+  font-weight: bold;
+  padding-top: 2px;
+}
+
+/* Lock / message screens */
+.vaultbar-lock,
+.vaultbar-message {
+  padding: 24px 28px;
+  spacing: 12px;
+}
+
+.vaultbar-hero-icon {
+  color: -st-accent-color;
+  margin-bottom: 4px;
+}
+
+.vaultbar-dim {
+  color: #9a9996;
+}
+
+.vaultbar-hero-title {
+  font-size: 14pt;
+  font-weight: bold;
+}
+
+.vaultbar-hero-body {
+  color: #9a9996;
+  text-align: center;
+}
+
+.vaultbar-entry {
+  padding: 9px 14px;
+  border-radius: 10px;
+}
+
+.vaultbar-error {
+  color: #f66151;
+  font-size: 9pt;
+}
+
+/* Item details and generator */
+.vaultbar-detail {
+  padding: 0 0 10px 0;
+}
+
+.vaultbar-detail-heading {
+  padding: 12px 18px 6px 18px;
+}
+
+.vaultbar-card {
+  background-color: rgba(127, 127, 127, 0.1);
+  border-radius: 12px;
+  padding: 2px 6px 2px 12px;
+  margin: 0 10px;
+}
+
+.vaultbar-field {
+  padding: 7px 0;
+  spacing: 2px;
+}
+
+.vaultbar-field-label {
+  font-size: 9pt;
+  color: #9a9996;
+}
+
+.vaultbar-field-value {
+  padding-top: 1px;
+}
+
+.vaultbar-option-label {
+  font-weight: bold;
+}
+
+.vaultbar-mono {
+  font-family: monospace;
+}
+
+.vaultbar-totp {
+  font-size: 12pt;
+  font-weight: bold;
+}
+
+.vaultbar-totp-timer {
+  font-size: 9pt;
+  color: #9a9996;
+  padding: 0 6px;
+}
+
+.vaultbar-totp-expiring {
+  color: #f66151;
+}
+
+.vaultbar-generated {
+  font-family: monospace;
+  font-size: 13pt;
+  padding: 14px 4px 4px 4px;
+}
+
+.vaultbar-length {
+  font-weight: bold;
+  min-width: 32px;
+  text-align: center;
+}
+
+/* Browse (organizations / collections / folders) */
+.vaultbar-path {
+  font-size: 13pt;
+}
+
+.vaultbar-node-row {
+  padding: 6px 10px 6px 6px;
+}
+
+.vaultbar-chevron {
+  color: #9a9996;
+  margin-left: 8px;
+}
+
+.vaultbar-link-row {
+  padding: 10px;
+  margin-top: 6px;
+  color: -st-accent-color;
+  font-weight: bold;
+}
+
+.vaultbar-location-row {
+  padding: 8px 4px;
+  border-radius: 8px;
+}
+
+.vaultbar-location-row:hover {
+  background-color: rgba(127, 127, 127, 0.14);
+}
+
+.vaultbar-location-row:focus {
+  box-shadow: inset 0 0 0 2px -st-accent-color;
+}
+
+.vaultbar-location-icon {
+  margin-right: 10px;
+}

@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<schemalist>
+  <schema id="org.gnome.shell.extensions.vaultbar" path="/org/gnome/shell/extensions/vaultbar/">
+    <key name="bw-path" type="s">
+      <default>''</default>
+      <summary>Path to the bw binary</summary>
+      <description>Leave empty to look up "bw" in PATH.</description>
+    </key>
+    <key name="clipboard-clear-seconds" type="i">
+      <default>30</default>
+      <range min="0" max="3600"/>
+      <summary>Clear copied secrets from the clipboard after this many seconds (0 = never)</summary>
+    </key>
+    <key name="lock-timeout-minutes" type="i">
+      <default>15</default>
+      <range min="0" max="1440"/>
+      <summary>Lock the vault after this many minutes without use (0 = only on screen lock)</summary>
+    </key>
+    <key name="show-favicons" type="b">
+      <default>true</default>
+      <summary>Show website icons</summary>
+      <description>Fetches icons from icons.bitwarden.net, like the browser extension does.</description>
+    </key>
+    <key name="toggle-shortcut" type="as">
+      <default><![CDATA[['<Shift><Super>b']]]></default>
+      <summary>Keyboard shortcut to open the vault popup</summary>
+    </key>
+    <key name="generator-length" type="i">
+      <default>20</default>
+      <range min="5" max="128"/>
+      <summary>Generated password length</summary>
+    </key>
+    <key name="generator-uppercase" type="b">
+      <default>true</default>
+      <summary>Include uppercase letters</summary>
+    </key>
+    <key name="generator-lowercase" type="b">
+      <default>true</default>
+      <summary>Include lowercase letters</summary>
+    </key>
+    <key name="generator-numbers" type="b">
+      <default>true</default>
+      <summary>Include numbers</summary>
+    </key>
+    <key name="generator-special" type="b">
+      <default>true</default>
+      <summary>Include special characters</summary>
+    </key>
+  </schema>
+</schemalist>

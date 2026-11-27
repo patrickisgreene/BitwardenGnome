@@ -1,0 +1,9 @@
+{
+  "uuid": "vaultbar@bitwardengnome",
+  "name": "Vaultbar",
+  "description": "Unofficial Bitwarden client for the GNOME top bar. Search your vault, copy usernames, passwords and TOTP codes, and generate passwords. Uses the official Bitwarden CLI (bw).",
+  "shell-version": ["50", "51"],
+  "settings-schema": "org.gnome.shell.extensions.vaultbar",
+  "url": "",
+  "version-name": "0.1.0"
+}

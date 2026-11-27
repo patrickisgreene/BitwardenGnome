@@ -1,0 +1,58 @@
+# Vaultbar
+
+An unofficial Bitwarden client for the GNOME Shell top bar, with a popup modeled
+on the Bitwarden browser extension. Requires GNOME Shell 50/51 and the official
+Bitwarden CLI (`bw`).
+
+## Features
+
+- Lock screen with master password unlock
+- Vault list with search, "Suggestions" (matched against the focused window's title),
+  Favorites and All items, plus website icons
+- Browse by organization → collection (nested `A/B/C` names become levels) and by personal
+  folders. Inside a collection, search only covers that collection. Search results show where
+  each item lives, and searches also match org and collection names. Backspace in an empty
+  search box goes up one level.
+- One-click copy of username / password / TOTP code from each row
+- Item detail view for logins, cards, identities, secure notes and SSH keys, with
+  reveal/copy, live TOTP codes with a countdown, custom fields, and buttons that open the item's websites
+- Password generator
+- Clipboard auto-clear (30 s by default), auto-lock after inactivity, and a lock whenever
+  the screen locks
+- `Super+Shift+B` opens the popup
+
+## Setup
+
+```sh
+sudo pacman -S bitwarden-cli
+bw config server https://vault.example.com   # only if self-hosted / EU
+bw login
+./install.sh
+# log out and back in (Wayland), then:
+gnome-extensions enable vaultbar@bitwardengnome
+```
+
+## Security model
+
+- The extension keeps one `bw serve` process running and talks to it over a **Unix socket** in a
+  fresh `0700` directory under `$XDG_RUNTIME_DIR`. No TCP port is opened, only your user can
+  connect, and bw serve rejects browser requests (Origin header). Requests take milliseconds
+  instead of the ~2.7 s it costs to start each one-shot `bw` command. The server uses ~180 MB RAM.
+- The unlocked key lives only in that process's memory. Locking calls `/lock`; disabling the
+  extension (including on screen lock) kills the process.
+- Fallback: `bw serve` refuses to start while logged out. Until you press Retry after
+  `bw login`, the extension runs one-shot `bw` commands instead, passing the session key via the
+  child's environment and the master password via `--passwordenv`, never as arguments.
+- The extension is disabled on the lock screen, so the vault locks (and the clipboard is
+  cleared) every time the screen locks.
+- Website icons come from `icons.bitwarden.net` (the same service the browser extension
+  uses). You can turn them off in Settings.
+
+## Development
+
+- `tests/smoke-test.sh` starts a headless GNOME Shell with isolated config dirs, loads the extension
+  and a tester extension that drives every page with fake data, prints any JS errors,
+  and saves screenshots to `/tmp/vaultbar-shot-*.png`.
+  `VAULTBAR_TEST_REAL_BW=1 tests/smoke-test.sh` points `bw` at your real (logged-in) profile so the
+  `bw serve` backend is exercised too. It never unlocks the vault.
+- Logs from the live session: `journalctl -f -o cat /usr/bin/gnome-shell | grep -i vaultbar`
