@@ -5,6 +5,7 @@ import Clutter from 'gi://Clutter';
 import GLib from 'gi://GLib';
 import Gio from 'gi://Gio';
 import Shell from 'gi://Shell';
+import St from 'gi://St';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
 Gio._promisify(Shell.Screenshot.prototype, 'screenshot_area');
@@ -739,10 +740,63 @@ export default class Tester {
                     await until(() => readOut(fileC)?.pass === tricky, 4000);
                     out = readOut(fileC);
                     log(`ctrl+enter: waitedForCtrl=${midC.user === ''} userOk=${out.user === tr.login.username} passOk=${out.pass === tricky}`);
+
+                    // Row ▾ menu: open it on a list row, check its options, type from it.
+                    const fileD = `${tmp}/vb-at-d.json`;
+                    spawnTarget('Target D', fileD);
+                    await until(() => findWin('Target D') && readOut(fileD), 15000);
+                    await sleep(1500);
+                    const winD = findWin('Target D');
+                    await focus(winD);
+                    ind.menu.open();
+                    await sleep(400);
+                    ind._showPage('vault', {resetSearch: true});
+                    ind._searchEntry.set_text('tricky');
+                    await sleep(300);
+                    const toggle = findButtons(ind._list, 'More actions')[0];
+                    toggle.emit('clicked', 1);
+                    await sleep(300);
+                    const panel = ind._openActions?.panel;
+                    const labels = panel ? panel.get_children().filter(c => c.accessible_name)
+                        .map(c => `${c.accessible_name}${c.reactive ? '' : ' (disabled)'}`) : [];
+                    log(`row menu: open=${!!panel} focus="${global.stage.key_focus?.accessible_name}" options=${labels.join(' | ')}`);
+                    await shot(ind, 'row-menu');
+                    await escape();
+                    log(`row menu escape: closed=${!ind._openActions} focus="${global.stage.key_focus?.accessible_name}" search="${ind._searchText}" open=${ind.menu.isOpen}`);
+                    // Menu key on the row opens it again.
+                    findButtons(ind._list, 'Tricky')[0].grab_key_focus();
+                    const tk = GLib.get_monotonic_time();
+                    kbd.notify_keyval(tk, Clutter.KEY_Menu, Clutter.KeyState.PRESSED);
+                    kbd.notify_keyval(tk + 1000, Clutter.KEY_Menu, Clutter.KeyState.RELEASED);
+                    await sleep(300);
+                    log(`menu key: open=${!!ind._openActions}`);
+                    findButtons(ind._openActions.panel, 'Type username and password')[0].emit('clicked', 1);
+                    await until(() => readOut(fileD)?.pass === tricky, 5000);
+                    out = readOut(fileD);
+                    log(`typed from row menu: userOk=${out.user === tr.login.username} passOk=${out.pass === tricky} popupOpen=${ind.menu.isOpen}`);
+
+                    // Without a target window, typing options are disabled but copying works.
+                    ind.menu.open();
+                    await sleep(300);
+                    ind._typeTarget = null;
+                    ind._showPage('vault', {resetSearch: true});
+                    ind._searchEntry.set_text('tricky');
+                    await sleep(300);
+                    findButtons(ind._list, 'More actions')[0].emit('clicked', 1);
+                    await sleep(200);
+                    const p2 = ind._openActions.panel;
+                    const typeBtn = findButtons(p2, 'Type username and password')[0];
+                    const copyBtn = findButtons(p2, 'Copy password')[0];
+                    await shot(ind, 'row-menu-no-target');
+                    log(`no target: typeEnabled=${typeBtn.reactive} copyEnabled=${copyBtn.reactive}`);
+                    copyBtn.emit('clicked', 1);
+                    await sleep(200);
+                    const clip = await new Promise(r => St.Clipboard.get_default().get_text(St.ClipboardType.CLIPBOARD, (_c, t) => r(t)));
+                    log(`copy from row menu: ok=${clip === tricky} popupOpen=${ind.menu.isOpen}`);
                 }
                 for (const p of procs)
                     p.force_exit();
-                for (const f of ['a', 'b', 'c'])
+                for (const f of ['a', 'b', 'c', 'd'])
                     GLib.unlink(`${tmp}/vb-at-${f}.json`);
                 await sleep(300);
             }

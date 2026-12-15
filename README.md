@@ -18,7 +18,9 @@ Bitwarden CLI (`bw`).
   folders. Inside a collection, search only covers that collection. Search results show where
   each item lives, and searches also match org and collection names. Backspace in an empty
   search box goes up one level.
-- One-click copy of username / password / TOTP code from each row
+- One-click copy of username / password / TOTP code from each row, plus a ▾ menu on each login
+  row with every action (type username and password, type password or code, copy any field)
+  without opening the item. The Menu key or Shift+F10 opens it from the keyboard
 - Item detail view for logins, cards, identities, secure notes and SSH keys, with
   reveal/copy, live TOTP codes with a countdown, custom fields, and buttons that open the item's websites
 - Add new logins and secure notes (`+` in the vault header), saved to any folder or collection.
