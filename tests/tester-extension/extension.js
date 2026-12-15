@@ -26,6 +26,8 @@ async function shot(ind, name) {
 }
 
 const TOTP = 'otpauth://totp/x?secret=GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ';
+// RFC 6238 test secret ("12345678901234567890"); recomputed here to check typed codes.
+let getTotpCode = () => '';
 const orgs = [{id: 'o1', name: 'Acme Corp'}, {id: 'o2', name: 'Family'}];
 const collections = [
     {id: 'c1', organizationId: 'o1', name: 'IT/Servers'},
@@ -63,6 +65,8 @@ export default class Tester {
     async _run() {
         await sleep(4000);
         const ind = Main.panel.statusArea['vaultbar@bitwardengnome'];
+        const totpMod = await import(`file://${ind._extension.path}/lib/totp.js`);
+        getTotpCode = () => totpMod.getTotp(TOTP).code;
         if (!ind) {
             log('FAIL no indicator');
             return;
@@ -81,6 +85,14 @@ export default class Tester {
             await ind._bw.status();
             const t2 = GLib.get_monotonic_time();
             log(`backend: serve=${ind._bw.usingServe} status=${st.status} first=${(t1 - t0) / 1000}ms second=${(t2 - t1) / 1000}ms`);
+            if (ind._bw._serve.isRunning) {
+                // The real bw serve runs under the tie-to-shell wrapper with Node's crash-on-rejection off.
+                const [, out] = GLib.spawn_command_line_sync(`pgrep -f "^node .*bw serve --hostname unix://${ind._bw._serve._dir}"`);
+                const pid = new TextDecoder().decode(out).trim().split('\n')[0];
+                const env = pid ? new TextDecoder().decode(GLib.file_get_contents(`/proc/${pid}/environ`)[1]).split('\0') : [];
+                const [, ppidOut] = pid ? GLib.spawn_command_line_sync(`ps -o args= -p $(ps -o ppid= -p ${pid})`) : [null, new Uint8Array()];
+                log(`serve process: pid=${pid || 'none'} NODE_OPTIONS="${env.find(e => e.startsWith('NODE_OPTIONS='))?.slice(13) ?? ''}" parent="${new TextDecoder().decode(ppidOut).trim().slice(0, 40)}"`);
+            }
             try {
                 await ind._bw.unlock('wrong');
                 log('FAIL unlock should have failed');
@@ -520,6 +532,220 @@ export default class Tester {
             client.createItem = realBw.create;
             client.editItem = realBw.edit;
             client.deleteItem = realBw.del;
+
+            // --- bw serve dies while unlocked: lock, and say why on the lock screen
+            {
+                ind._setVaultData(items.map(i => ({...i})), orgs, collections, folders);
+                ind._account = {serverUrl: 'https://vault.example.com'};
+                ind._showPage('vault', {resetSearch: true});
+                ind._bw._serve._onExit(true, 'FetchError: request to https://vault.example.com/api/config failed, reason: getaddrinfo EAI_AGAIN vault.example.com');
+                await sleep(300);
+                const err = ind._root.get_first_child().get_children().find(a => a.style_class === 'vaultbar-error');
+                log(`serve died while unlocked: state=${ind._state} icon=${ind._panelIcon.icon_name} message="${err?.visible ? err.text : ''}"`);
+                await shot(ind, 'serve-died');
+                ind._account = null;
+            }
+
+            // --- Auto-type into real Wayland windows, and the panel icon
+            {
+                const src = ind._extension.path;
+                const tmp = GLib.get_tmp_dir();
+                const procs = [];
+                const spawnTarget = (title, file) => {
+                    GLib.unlink(file);
+                    const launcher = new Gio.SubprocessLauncher({flags: Gio.SubprocessFlags.STDERR_SILENCE});
+                    launcher.setenv('WAYLAND_DISPLAY', 'vaultbar-test-0', true);
+                    launcher.setenv('GDK_BACKEND', 'wayland', true);
+                    procs.push(launcher.spawnv(['gjs', '-m', `${src}/tests/autotype-target.js`, title, file]));
+                };
+                const readOut = file => {
+                    try {
+                        return JSON.parse(new TextDecoder().decode(GLib.file_get_contents(file)[1]));
+                    } catch (e) {
+                        return null;
+                    }
+                };
+                const findWin = title => global.display.list_all_windows().find(w => w.get_title() === title);
+                const until = async (test, ms) => {
+                    const end = GLib.get_monotonic_time() + ms * 1000;
+                    while (!test() && GLib.get_monotonic_time() < end)
+                        await sleep(50);
+                    return test();
+                };
+                const focus = async win => {
+                    if (ind.menu.isOpen) {
+                        ind.menu.close();
+                        await sleep(300);
+                    }
+                    // The headless shell starts in the overview; let it close fully
+                    // first, or it hands key focus back to its controls afterwards.
+                    if (Main.overview.visible)
+                        Main.overview.hide();
+                    await until(() => !Main.overview.visible && !Main.overview.animationInProgress, 3000);
+                    Main.activateWindow(win);
+                    await sleep(200);
+                    global.stage.set_key_focus(null); // what clicking into the window does
+                    return until(() => global.display.focus_window === win && global.stage.key_focus === null, 2000);
+                };
+                const shotActor = async (actor, name) => {
+                    const [x, y] = actor.get_transformed_position();
+                    const [w, h] = actor.get_transformed_size();
+                    const f = Gio.File.new_for_path(`/tmp/vaultbar-shot-${name}.png`);
+                    const stream = f.replace(null, false, Gio.FileCreateFlags.NONE, null);
+                    await new Shell.Screenshot().screenshot_area(Math.floor(x) - 8, Math.floor(y), Math.ceil(w) + 16, Math.ceil(h), stream);
+                    stream.close(null);
+                };
+
+                const tricky = 'Aa1 !@#$%^&*()_+-=[]{};:\'",.<>/?`~\\|Zz';
+                const vault = [...items.map(i => ({...i})),
+                    {id: 'at1', type: 1, name: 'Tricky', login: {username: 'User.Name+tag@example.com', password: tricky, totp: TOTP}},
+                    {id: 'at2', type: 1, name: 'Longpass', login: {password: 'abcdefghij'.repeat(4)}},
+                    {id: 'at3', type: 1, name: 'Unicode', login: {username: 'me', password: 'pässwörd'}}];
+
+                // Panel icon follows the state.
+                ind._lock();
+                const iconLocked = ind._panelIcon.icon_name;
+                await shotActor(ind, 'panel-locked');
+                ind._setVaultData(vault, orgs, collections, folders);
+                ind._showPage('vault', {resetSearch: true});
+                await sleep(200);
+                const iconUnlocked = ind._panelIcon.icon_name;
+                await shotActor(ind, 'panel-unlocked');
+                log(`panel icon: locked=${iconLocked} unlocked=${iconUnlocked} tinted=${ind._panelIcon.has_style_class_name('vaultbar-panel-unlocked')} a11y="${ind.accessible_name}"`);
+
+                const fileA = `${tmp}/vb-at-a.json`;
+                spawnTarget('Target A', fileA);
+                const okA = await until(() => findWin('Target A') && readOut(fileA), 15000);
+                if (!okA) {
+                    log('autotype: SKIP (could not start GTK test window)');
+                } else {
+                    const winA = findWin('Target A');
+                    log(`target A focused=${await focus(winA)}`);
+                    const tr = ind._items.find(i => i.id === 'at1');
+
+                    ind.menu.open();
+                    await sleep(400);
+                    log(`typeTarget="${ind._typeTarget?.get_title()}"`);
+                    ind._showPage('item', {item: tr});
+                    await sleep(300);
+                    await shot(ind, 'autotype-item');
+                    let t = GLib.get_monotonic_time();
+                    await ind._autoType(tr, 'login');
+                    await sleep(300);
+                    let out = readOut(fileA);
+                    log(`login: userOk=${out.user === tr.login.username} passOk=${out.pass === tricky} submitted=${out.submitted} popupOpen=${ind.menu.isOpen} took=${Math.round((GLib.get_monotonic_time() - t) / 1000)}ms`);
+                    if (out.pass !== tricky || out.user !== tr.login.username)
+                        log(`  got ${JSON.stringify(out)}`);
+
+                    // Password + Enter (focus is now in the password field).
+                    ind._settings.set_boolean('autotype-press-enter', true);
+                    ind.menu.open();
+                    await sleep(300);
+                    await ind._autoType(tr, 'password');
+                    await sleep(300);
+                    out = readOut(fileA);
+                    log(`password+enter: appended=${out.pass === tricky + tricky} submitted=${out.submitted}`);
+                    ind._settings.reset('autotype-press-enter');
+
+                    // TOTP code
+                    ind.menu.open();
+                    await sleep(300);
+                    const before = getTotpCode();
+                    await ind._autoType(tr, 'totp');
+                    await sleep(300);
+                    out = readOut(fileA);
+                    const typedCode = out.pass.slice(tricky.length * 2);
+                    log(`totp: typed=${/^\d{6}$/.test(typedCode)} matches=${typedCode === before || typedCode === getTotpCode()}`);
+
+                    // Refusals: non-ASCII, no target window. Nothing may be typed.
+                    const snapshot = JSON.stringify(readOut(fileA));
+                    ind.menu.open();
+                    await sleep(300);
+                    await ind._autoType(ind._items.find(i => i.id === 'at3'), 'login');
+                    log(`unicode refused: popupOpen=${ind.menu.isOpen} unchanged=${JSON.stringify(readOut(fileA)) === snapshot}`);
+                    ind._typeTarget = null;
+                    await ind._autoType(tr, 'login');
+                    ind._showPage('item', {item: tr});
+                    await sleep(200);
+                    await shot(ind, 'autotype-no-target');
+                    log(`no target refused: unchanged=${JSON.stringify(readOut(fileA)) === snapshot}`);
+                    ind.menu.close();
+                    await sleep(300);
+
+                    // The window is focused, but a shell widget holds key focus (what made the
+                    // first version type into the overview): must refuse.
+                    await focus(winA);
+                    global.stage.set_key_focus(Main.panel);
+                    ind.menu.open();
+                    await sleep(300);
+                    await ind._autoType(tr, 'login');
+                    log(`shell has key focus -> refused: unchanged=${JSON.stringify(readOut(fileA)) === snapshot} keyFocus=${global.stage.key_focus?.constructor?.name}`);
+                    global.stage.set_key_focus(null);
+
+                    // Opened from the overview: no target.
+                    await focus(winA);
+                    Main.overview.show();
+                    await until(() => Main.overview.visible, 2000);
+                    ind.menu.open();
+                    await sleep(300);
+                    log(`opened from overview: target=${ind._typeTarget}`);
+                    ind.menu.close();
+                    Main.overview.hide();
+                    await until(() => !Main.overview.visible && !Main.overview.animationInProgress, 3000);
+                    await sleep(300);
+
+                    // Switching windows mid-typing stops it; nothing reaches the other window.
+                    const fileB = `${tmp}/vb-at-b.json`;
+                    spawnTarget('Target B', fileB);
+                    await until(() => findWin('Target B') && readOut(fileB), 15000);
+                    await sleep(1500); // let B finish activating before focusing A again
+                    const winB = findWin('Target B');
+                    await focus(winA);
+                    const lenOf = o => o.user.length + o.pass.length;
+                    const lenBefore = lenOf(readOut(fileA));
+                    ind._settings.set_int('autotype-delay-ms', 60);
+                    ind.menu.open();
+                    await sleep(300);
+                    const typing = ind._autoType(ind._items.find(i => i.id === 'at2'), 'password');
+                    await sleep(900);
+                    Main.activateWindow(winB);
+                    await typing;
+                    await sleep(300);
+                    ind._settings.reset('autotype-delay-ms');
+                    const typedA = lenOf(readOut(fileA)) - lenBefore;
+                    const outB = readOut(fileB);
+                    log(`focus switch: typedIntoA=${typedA}/40 typedIntoB=${JSON.stringify(outB.user + outB.pass)} focusIsB=${global.display.focus_window === winB}`);
+
+                    // Ctrl+Enter from search, with Ctrl still held for a moment.
+                    const fileC = `${tmp}/vb-at-c.json`;
+                    spawnTarget('Target C', fileC);
+                    await until(() => findWin('Target C') && readOut(fileC), 15000);
+                    const winC = findWin('Target C');
+                    await sleep(1500);
+                    await focus(winC);
+                    ind.menu.open();
+                    await sleep(400);
+                    ind._showPage('vault', {resetSearch: true});
+                    await sleep(300);
+                    ind._searchEntry.set_text('tricky');
+                    await sleep(300);
+                    const now = GLib.get_monotonic_time();
+                    kbd.notify_keyval(now, Clutter.KEY_Control_L, Clutter.KeyState.PRESSED);
+                    kbd.notify_keyval(now + 1000, Clutter.KEY_Return, Clutter.KeyState.PRESSED);
+                    kbd.notify_keyval(now + 2000, Clutter.KEY_Return, Clutter.KeyState.RELEASED);
+                    await sleep(500);
+                    const midC = readOut(fileC);
+                    kbd.notify_keyval(GLib.get_monotonic_time(), Clutter.KEY_Control_L, Clutter.KeyState.RELEASED);
+                    await until(() => readOut(fileC)?.pass === tricky, 4000);
+                    out = readOut(fileC);
+                    log(`ctrl+enter: waitedForCtrl=${midC.user === ''} userOk=${out.user === tr.login.username} passOk=${out.pass === tricky}`);
+                }
+                for (const p of procs)
+                    p.force_exit();
+                for (const f of ['a', 'b', 'c'])
+                    GLib.unlink(`${tmp}/vb-at-${f}.json`);
+                await sleep(300);
+            }
 
             // --- Logged-out fallback should switch back to bw serve once logged in
             if (client._serve.isRunning || client.usingServe) {

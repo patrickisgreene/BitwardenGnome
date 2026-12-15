@@ -25,6 +25,16 @@
       <default><![CDATA[['<Shift><Super>b']]]></default>
       <summary>Keyboard shortcut to open the vault popup</summary>
     </key>
+    <key name="autotype-press-enter" type="b">
+      <default>false</default>
+      <summary>Press Enter after auto-typing a login or password</summary>
+    </key>
+    <key name="autotype-delay-ms" type="i">
+      <default>15</default>
+      <range min="0" max="500"/>
+      <summary>Pause between auto-typed keys, in milliseconds</summary>
+      <description>Raise this if characters go missing, e.g. in remote desktop or VM windows.</description>
+    </key>
     <key name="generator-length" type="i">
       <default>20</default>
       <range min="5" max="128"/>

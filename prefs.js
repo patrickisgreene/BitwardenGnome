@@ -59,6 +59,29 @@ export default class VaultbarPreferences extends ExtensionPreferences {
         settings.bind('lock-timeout-minutes', lockRow, 'value', Gio.SettingsBindFlags.DEFAULT);
         security.add(lockRow);
 
+        // --- Auto-type
+        const autotype = new Adw.PreferencesGroup({
+            title: 'Auto-type',
+            description: 'Types a login into the window you were using when you opened Vaultbar. ' +
+                         'Use the keyboard buttons on an item, or Ctrl+Enter in the vault list.',
+        });
+        page.add(autotype);
+
+        const enterRow = new Adw.SwitchRow({
+            title: 'Press Enter afterwards',
+            subtitle: 'Submits the login form after typing the username and password',
+        });
+        settings.bind('autotype-press-enter', enterRow, 'active', Gio.SettingsBindFlags.DEFAULT);
+        autotype.add(enterRow);
+
+        const delayRow = new Adw.SpinRow({
+            title: 'Delay between keys',
+            subtitle: 'Milliseconds. Raise this if characters go missing in remote desktop or VM windows',
+            adjustment: new Gtk.Adjustment({lower: 0, upper: 500, step_increment: 5}),
+        });
+        settings.bind('autotype-delay-ms', delayRow, 'value', Gio.SettingsBindFlags.DEFAULT);
+        autotype.add(delayRow);
+
         // --- Appearance
         const appearance = new Adw.PreferencesGroup({title: 'Appearance'});
         page.add(appearance);

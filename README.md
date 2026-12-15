@@ -27,6 +27,13 @@ Bitwarden CLI (`bw`).
 - Edit items (name, username, password, TOTP, websites, notes, favorite, folder; for cards,
   identities and SSH keys: name, notes and folder), toggle favorites, and move items to the trash
 - Password generator, with "Save as new login"
+- Auto-type: types the username, Tab and password (or just one of them, or the 2FA code) into the
+  window you were using when you opened Vaultbar. Use the keyboard buttons on an item or
+  `Ctrl+Enter` in the vault list. It only types while that window has keyboard focus, checks again
+  before every key and stops if focus moves, and refuses with Caps Lock on or for characters
+  outside printable ASCII. Optional Enter afterwards and a per-key delay in Settings
+- The top bar icon shows the vault state: a closed padlock when locked, an open, accent-colored
+  padlock when unlocked, and a warning sign when logged out or something went wrong
 - Clipboard auto-clear (30 s by default), auto-lock after inactivity, and a lock whenever
   the screen locks
 - `Super+Shift+B` opens the popup

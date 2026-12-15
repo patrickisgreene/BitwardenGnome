@@ -527,3 +527,23 @@
 .vaultbar-banner-flat {
   background-color: transparent;
 }
+
+/* Panel icon: tinted while the vault is unlocked */
+.vaultbar-panel-unlocked {
+  color: -st-accent-color;
+}
+
+/* Auto-type */
+.vaultbar-autotype {
+  padding: 4px 10px 0 10px;
+  spacing: 4px;
+}
+
+.vaultbar-autotype-button {
+  padding: 8px 16px;
+}
+
+.vaultbar-autotype-hint {
+  font-size: 8pt;
+  color: #9a9996;
+}
