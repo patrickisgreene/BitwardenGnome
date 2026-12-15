@@ -310,3 +310,220 @@
 .vaultbar-location-icon {
   margin-right: 10px;
 }
+
+/* Add / edit form */
+.vaultbar-header-button {
+  padding: 6px 16px;
+  margin-left: 6px;
+}
+
+.vaultbar-form-card {
+  padding: 4px 10px 6px 12px;
+}
+
+.vaultbar-form-row {
+  padding: 6px 0;
+  spacing: 4px;
+}
+
+.vaultbar-form-line {
+  spacing: 2px;
+}
+
+.vaultbar-form-entry {
+  padding: 7px 12px;
+  border-radius: 8px;
+}
+
+.vaultbar-multiline {
+  min-height: 72px;
+}
+
+.vaultbar-form-error {
+  padding: 4px 18px 8px 18px;
+}
+
+.vaultbar-picker {
+  background-color: rgba(127, 127, 127, 0.16);
+}
+
+.vaultbar-picker:hover {
+  background-color: rgba(127, 127, 127, 0.24);
+}
+
+.vaultbar-picker:focus {
+  box-shadow: inset 0 0 0 2px -st-accent-color;
+}
+
+.vaultbar-picker-list {
+  padding: 4px 0 0 0;
+}
+
+.vaultbar-add-row {
+  margin-top: 0;
+  padding: 8px 4px;
+}
+
+.vaultbar-segmented {
+  margin: 4px 10px 0 10px;
+  padding: 3px;
+  spacing: 3px;
+  border-radius: 999px;
+  background-color: rgba(127, 127, 127, 0.1);
+}
+
+.vaultbar-seg-button {
+  padding: 6px 10px;
+  border-radius: 999px;
+  font-weight: bold;
+  color: #9a9996;
+}
+
+.vaultbar-seg-button:hover {
+  background-color: rgba(127, 127, 127, 0.14);
+}
+
+.vaultbar-seg-button:focus {
+  box-shadow: inset 0 0 0 2px -st-accent-color;
+}
+
+.vaultbar-seg-button:checked {
+  background-color: -st-accent-color;
+  color: -st-accent-fg-color;
+}
+
+.vaultbar-seg-icon {
+  margin-right: 6px;
+}
+
+/* Trash */
+.vaultbar-danger-zone {
+  padding: 0 6px;
+}
+
+.vaultbar-danger {
+  color: #f66151;
+}
+
+.vaultbar-confirm {
+  padding: 12px;
+  margin: 6px 4px;
+  spacing: 10px;
+}
+
+.vaultbar-confirm-buttons {
+  spacing: 8px;
+}
+
+.vaultbar-secondary-button,
+.vaultbar-danger-button {
+  border-radius: 999px;
+  padding: 7px 18px;
+  font-weight: bold;
+}
+
+.vaultbar-secondary-button {
+  background-color: rgba(127, 127, 127, 0.18);
+}
+
+.vaultbar-secondary-button:hover {
+  background-color: rgba(127, 127, 127, 0.28);
+}
+
+.vaultbar-danger-button {
+  background-color: #c01c28;
+  color: #ffffff;
+}
+
+.vaultbar-danger-button:hover {
+  background-color: #e01b24;
+}
+
+.vaultbar-secondary-button:focus,
+.vaultbar-danger-button:focus {
+  box-shadow: 0 0 0 2px rgba(127, 127, 127, 0.6);
+}
+
+/* Loading and sync status */
+.vaultbar-hero-spinner {
+  margin-bottom: 8px;
+}
+
+.vaultbar-lock-status {
+  color: #9a9996;
+  font-size: 9pt;
+  text-align: center;
+}
+
+.vaultbar-button-content {
+  spacing: 8px;
+}
+
+.vaultbar-primary-button:insensitive {
+  background-color: rgba(127, 127, 127, 0.3);
+  color: #c0bfbc;
+}
+
+.vaultbar-entry:insensitive {
+  color: #9a9996;
+}
+
+.vaultbar-banner {
+  margin: 0 10px 8px 10px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background-color: rgba(127, 127, 127, 0.12);
+  spacing: 4px;
+}
+
+.vaultbar-banner > StBoxLayout {
+  spacing: 10px;
+}
+
+.vaultbar-banner-warning {
+  background-color: rgba(229, 165, 10, 0.16);
+}
+
+.vaultbar-banner-icon {
+  color: #e5a50a;
+  margin-top: 2px;
+}
+
+.vaultbar-banner-title {
+  font-weight: bold;
+}
+
+.vaultbar-banner-text {
+  font-size: 9pt;
+}
+
+.vaultbar-banner-note {
+  font-size: 9pt;
+  color: #9a9996;
+  padding-top: 2px;
+}
+
+.vaultbar-banner-actions {
+  spacing: 6px;
+  padding-top: 6px;
+}
+
+.vaultbar-banner-button {
+  border-radius: 999px;
+  padding: 4px 14px;
+  font-size: 9pt;
+  font-weight: bold;
+  background-color: rgba(127, 127, 127, 0.22);
+}
+
+.vaultbar-banner-button:hover {
+  background-color: rgba(127, 127, 127, 0.32);
+}
+
+.vaultbar-banner-button:focus {
+  box-shadow: inset 0 0 0 2px -st-accent-color;
+}
+
+.vaultbar-banner-flat {
+  background-color: transparent;
+}

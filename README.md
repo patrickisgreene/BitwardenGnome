@@ -6,7 +6,12 @@ Bitwarden CLI (`bw`).
 
 ## Features
 
-- Lock screen with master password unlock
+- Lock screen with master password unlock, with progress shown while the CLI starts and the
+  password is checked
+- Syncs with the server after unlocking without blocking the vault. If the server can't be
+  reached (down, offline, DNS or certificate problems) a banner explains why, shows when the
+  last successful sync was, and offers Retry. Server calls give up after 30 seconds instead of
+  hanging
 - Vault list with search, "Suggestions" (matched against the focused window's title),
   Favorites and All items, plus website icons
 - Browse by organization → collection (nested `A/B/C` names become levels) and by personal
@@ -16,7 +21,12 @@ Bitwarden CLI (`bw`).
 - One-click copy of username / password / TOTP code from each row
 - Item detail view for logins, cards, identities, secure notes and SSH keys, with
   reveal/copy, live TOTP codes with a countdown, custom fields, and buttons that open the item's websites
-- Password generator
+- Add new logins and secure notes (`+` in the vault header), saved to any folder or collection.
+  The form defaults to the folder/collection you're browsing, can generate a password in place,
+  and keeps an unsaved draft if the popup closes (cleared when the vault locks)
+- Edit items (name, username, password, TOTP, websites, notes, favorite, folder; for cards,
+  identities and SSH keys: name, notes and folder), toggle favorites, and move items to the trash
+- Password generator, with "Save as new login"
 - Clipboard auto-clear (30 s by default), auto-lock after inactivity, and a lock whenever
   the screen locks
 - `Super+Shift+B` opens the popup
@@ -42,7 +52,8 @@ gnome-extensions enable vaultbar@bitwardengnome
   extension (including on screen lock) kills the process.
 - Fallback: `bw serve` refuses to start while logged out. Until you press Retry after
   `bw login`, the extension runs one-shot `bw` commands instead, passing the session key via the
-  child's environment and the master password via `--passwordenv`, never as arguments.
+  child's environment and the master password via `--passwordenv`, never as arguments. New and
+  edited items are piped to `bw create`/`bw edit` on stdin, also never as arguments.
 - The extension is disabled on the lock screen, so the vault locks (and the clipboard is
   cleared) every time the screen locks.
 - Website icons come from `icons.bitwarden.net` (the same service the browser extension

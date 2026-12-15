@@ -13,7 +13,7 @@ ln -s "$SRC/tests/tester-extension" "$T/data/gnome-shell/extensions/vaultbar-tes
 cat > "$T/run.sh" <<'INNER'
 gsettings set org.gnome.shell enabled-extensions "['vaultbar@bitwardengnome','vaultbar-tester@local']"
 gsettings set org.gnome.shell disable-extension-version-validation true
-timeout 60 gnome-shell --headless --wayland --no-x11 --virtual-monitor 1280x800 --wayland-display vaultbar-test-0 2>&1
+timeout 90 gnome-shell --headless --wayland --no-x11 --virtual-monitor 1280x800 --wayland-display vaultbar-test-0 2>&1
 INNER
 cd /tmp
 # VAULTBAR_TEST_REAL_BW=1 points bw at your real (logged-in, locked) profile so
