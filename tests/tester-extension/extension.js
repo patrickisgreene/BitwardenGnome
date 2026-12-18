@@ -307,6 +307,24 @@ export default class Tester {
             await sleep(4000);
             await shot(ind, 'generator');
 
+            // Crossing another panel button must leave Vaultbar in control.
+            const pointer = global.stage.context.get_backend().get_default_seat()
+                .create_virtual_device(Clutter.InputDeviceType.POINTER_DEVICE);
+            const moveTo = async actor => {
+                const [x, y] = actor.get_transformed_position();
+                const [w, h] = actor.get_transformed_size();
+                pointer.notify_absolute_motion(GLib.get_monotonic_time(), x + w / 2, y + h / 2);
+                await sleep(300);
+            };
+            await moveTo(ind._root);
+            await moveTo(Main.panel.statusArea.quickSettings);
+            if (!ind.menu.isOpen || !global.stage.get_key_focus() ||
+                (global.stage.get_key_focus() !== ind.menu.actor &&
+                    !ind.menu.actor.contains(global.stage.get_key_focus())))
+                throw new Error('Vaultbar lost focus while hovering Quick Settings');
+            log('panel hover retained focus');
+            await moveTo(ind._root);
+
             // --- Escape navigation, with real key events
             const kbd = global.stage.context.get_backend().get_default_seat()
                 .create_virtual_device(Clutter.InputDeviceType.KEYBOARD_DEVICE);
